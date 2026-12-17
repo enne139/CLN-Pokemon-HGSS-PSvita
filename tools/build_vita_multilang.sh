@@ -270,15 +270,29 @@ bg.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(out
 Image.new("RGBA", (2, 2), (0, 0, 0, 0)).save(out_hit, format="PNG")
 PYEOF
 
+  # Bundle every language .self that was built; the launcher falls back to whichever is installed.
+  local self_args=() self_names=() l bdir
+  for l in en es fr it; do
+    bdir="build-vita-${gl}-${l}"
+    if [[ "${l}" == "en" ]]; then bdir="build-vita-${gl}"; fi
+    if [[ -f "${bdir}/eboot.bin" ]]; then
+      self_args+=(-a "${bdir}/eboot.bin=${gl}_${l}.self")
+      self_names+=("${gl}_${l}.self")
+    fi
+  done
+  if [[ "${#self_names[@]}" -eq 0 ]]; then
+    echo "ERROR: no ${game} language .self built; nothing to package!" >&2
+    exit 1
+  fi
+  echo "[multilang] Packaging ${vpk_out} with: ${self_names[*]}"
+
   mkdir -p vpk
   rm -f "${vpk_out}"
 
   vita-pack-vpk \
     -s "${sfo}" \
     -b "build-vita-launcher/eboot_${gl}.bin" \
-    -a "build-vita-${gl}/eboot.bin=${gl}_en.self" \
-    -a "build-vita-${gl}-es/eboot.bin=${gl}_es.self" \
-    -a "build-vita-${gl}-fr/eboot.bin=${gl}_fr.self" \
+    "${self_args[@]}" \
     -a "LICENSE=LICENSE" \
     -a "NOTICE=NOTICE" \
     -a "CREDITS_REPOS.md=CREDITS_REPOS.md" \
@@ -308,9 +322,7 @@ PYEOF
   unzip -tq "${vpk_out}"
   for req in \
     eboot.bin \
-    "${gl}_en.self" \
-    "${gl}_es.self" \
-    "${gl}_fr.self" \
+    "${self_names[@]}" \
     sce_sys/param.sfo \
     sce_sys/icon0.png \
     sce_sys/livearea/contents/bg.png \
@@ -345,8 +357,13 @@ SELF_TARGETS=(
 
 ACTIVE_SPECS=()
 for spec in "${SELF_TARGETS[@]}"; do
-  IFS='|' read -r g l _ _ _ _ <<< "${spec}"
+  IFS='|' read -r g l r _ _ _ <<< "${spec}"
   if want_target "${g}_${l}"; then
+    # Building a whole game (or everything): skip languages whose ROM is not in ROM/.
+    if [[ "${ONLY}" != "${g}_${l}" && ! -f "${r}" ]]; then
+      echo "[multilang] skipping ${g}_${l}: no ROM '${r}'"
+      continue
+    fi
     ACTIVE_SPECS+=("${spec}")
   fi
 done
