@@ -297,7 +297,8 @@ bool Start(int& argc, char**& argv)
     start_async_log_thread();
 
     const char want_lang_char = (strcmp(VITA_LANG_STR, "ES") == 0) ? 'S'
-                              : (strcmp(VITA_LANG_STR, "FR") == 0) ? 'F' : 'E';
+                              : (strcmp(VITA_LANG_STR, "FR") == 0) ? 'F'
+                              : (strcmp(VITA_LANG_STR, "IT") == 0) ? 'I' : 'E';
 #ifdef VITA_GAME_SS
     const char* preferred[] = {
         "ux0:data/" VITA_DATA_DIR_STR "/soulsilver.nds",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build multi-language (EN/ES/FR) PS Vita .self binaries and single-VPK-per-game packages
+# Build multi-language (EN/ES/FR/IT) PS Vita .self binaries and single-VPK-per-game packages
 # for Pokemon HeartGold (PKMNHG001) and Pokemon SoulSilver (PKMNSS001).
 set -euo pipefail
 
@@ -35,7 +35,7 @@ fi
 
 build_lang_self() {
   local game="$1"      # HG or SS
-  local lang="$2"      # EN, ES, FR
+  local lang="$2"      # EN, ES, FR, IT
   local rom="$3"
   local layout="$4"
   local main_shift="$5"
@@ -337,6 +337,7 @@ SELF_TARGETS=(
   "HG|EN|ROM/Pokemon - HeartGold Version (Europe).nds|layouts/heartgold-eu.json|0|0"
   "HG|ES|ROM/4832 - Pokemon - Edicion Oro HeartGold (Spain) [b].nds|layouts/heartgold-es.json|-8|32"
   "HG|FR|ROM/Pokemon - Version Or HeartGold (France).nds|layouts/heartgold-fr.json|0|32"
+  "HG|IT|ROM/Pokemon - Versione Oro HeartGold (Italy).nds|layouts/heartgold-it.json|0|-96"
   "SS|EN|ROM/Pokemon - SoulSilver Version (Europe).nds|layouts/soulsilver-us.json|0|0"
   "SS|ES|ROM/4833 - Pokemon - Edicion Plata SoulSilver (Spain).nds|layouts/soulsilver-es.json|0|64"
   "SS|FR|ROM/Pokemon - Version Argent SoulSilver (France).nds|layouts/soulsilver-fr.json|0|32"

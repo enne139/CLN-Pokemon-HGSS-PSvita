@@ -1,13 +1,13 @@
 // PS Vita multi-language launcher & LiveArea Language Manager (eboot.bin).
 //
 // Normal launch (LiveArea Start gate):
-//   Reads ux0:data/<PKMNHG|PKMNSS>/lang.cfg (auto|en|es|fr), detects ROM game code at 0x0C
+//   Reads ux0:data/<PKMNHG|PKMNSS>/lang.cfg (auto|en|es|fr|it), detects ROM game code at 0x0C
 //   when set to auto, and hands off immediately via sceAppMgrLoadExec() to app0:<game>_<lang>.self
 //   so only one language binary is loaded into RAM (zero boot overhead).
 //
 // LiveArea tile launch (psla:-lang):
 //   Opens a lightweight native 960x544 framebuffer UI letting the player
-//   switch preferred language (Auto-Detect / English / Espanol / Francais).
+//   switch preferred language (Auto-Detect / English / Espanol / Francais / Italiano).
 
 #include <psp2/appmgr.h>
 #include <psp2/apputil.h>
@@ -57,19 +57,20 @@ enum {
     MODE_EN   = 1,
     MODE_ES   = 2,
     MODE_FR   = 3,
+    MODE_IT   = 4,
 };
 
-static const char* const kLangCodes[3] = { "en", "es", "fr" };
-static const char* const kLangLabels[3] = { "ENGLISH (EN)", "ESPANOL (ES)", "FRANCAIS (FR)" };
-static const char kLangRomChars[3] = { 'E', 'S', 'F' };
+static const char* const kLangCodes[4] = { "en", "es", "fr", "it" };
+static const char* const kLangLabels[4] = { "ENGLISH (EN)", "ESPANOL (ES)", "FRANCAIS (FR)", "ITALIANO (IT)" };
+static const char kLangRomChars[4] = { 'E', 'S', 'F', 'I' };
 
 typedef struct LangState {
-    int installed[3];
-    uint64_t self_size[3];
-    int rom_found[3];
-    char rom_file[3][260];
-    int mode;            /* MODE_AUTO..MODE_FR */
-    int auto_lang_idx;   /* 0..2 resolved for auto */
+    int installed[4];
+    uint64_t self_size[4];
+    int rom_found[4];
+    char rom_file[4][260];
+    int mode;            /* MODE_AUTO..MODE_IT */
+    int auto_lang_idx;   /* 0..3 resolved for auto */
     char auto_code[5];
     char auto_rom[512];
 } LangState;
@@ -126,6 +127,7 @@ static int lang_idx_from_code(const char code[5])
     {
         if (code[3] == 'S') return 1;
         if (code[3] == 'F') return 2;
+        if (code[3] == 'I') return 3;
         if (code[3] == 'E') return 0;
     }
     return 0;
@@ -189,7 +191,7 @@ static void scan_dir_roms(const char* dir, LangState* st)
         if (!read_game_code(full, code)) continue;
         if (code[0] == 'I' && code[1] == 'P' && (code[2] == 'K' || code[2] == 'G'))
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
                 if (code[3] == kLangRomChars[i] && !st->rom_found[i])
                 {
@@ -214,6 +216,7 @@ static int read_lang_mode(void)
     if (strstr(buf, "mode=en")) return MODE_EN;
     if (strstr(buf, "mode=es")) return MODE_ES;
     if (strstr(buf, "mode=fr")) return MODE_FR;
+    if (strstr(buf, "mode=it")) return MODE_IT;
     return MODE_AUTO;
 }
 
@@ -223,7 +226,7 @@ static int write_lang_mode(int mode)
     sceIoMkdir(DATA_DIR, 0777);
     SceUID fd = sceIoOpen(LANG_CFG_PATH, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
     if (fd < 0) return fd;
-    const char* name = (mode == MODE_EN) ? "en" : (mode == MODE_ES) ? "es" : (mode == MODE_FR) ? "fr" : "auto";
+    const char* name = (mode == MODE_EN) ? "en" : (mode == MODE_ES) ? "es" : (mode == MODE_FR) ? "fr" : (mode == MODE_IT) ? "it" : "auto";
     char buf[64];
     int len = snprintf(buf, sizeof(buf), "mode=%s\n", name);
     int wr = (len > 0) ? sceIoWrite(fd, buf, (SceSize)len) : -1;
@@ -235,7 +238,7 @@ static void refresh_lang_state(LangState* st)
 {
     memset(st, 0, sizeof(*st));
     st->mode = read_lang_mode();
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
     {
         char p[128];
         snprintf(p, sizeof(p), "app0:%s_%s.self", GAME_PREFIX, kLangCodes[i]);
@@ -251,18 +254,18 @@ static void refresh_lang_state(LangState* st)
 
     if (!st->installed[st->auto_lang_idx])
     {
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
             if (st->installed[i]) { st->auto_lang_idx = i; break; }
     }
 }
 
 static int resolve_target_lang(const LangState* st)
 {
-    if (st->mode >= MODE_EN && st->mode <= MODE_FR && st->installed[st->mode - 1])
+    if (st->mode >= MODE_EN && st->mode <= MODE_IT && st->installed[st->mode - 1])
         return st->mode - 1;
     if (st->installed[st->auto_lang_idx])
         return st->auto_lang_idx;
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
         if (st->installed[i]) return i;
     return 0;
 }
@@ -274,7 +277,7 @@ static void write_launcher_log(const char* rom_path, const char* code, int mode,
     SceUID fd = sceIoOpen(DATA_DIR "/launcher.log",
                           SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
     if (fd < 0) return;
-    const char* mode_s = (mode == MODE_EN) ? "en" : (mode == MODE_ES) ? "es" : (mode == MODE_FR) ? "fr" : "auto";
+    const char* mode_s = (mode == MODE_EN) ? "en" : (mode == MODE_ES) ? "es" : (mode == MODE_FR) ? "fr" : (mode == MODE_IT) ? "it" : "auto";
     char buf[768];
     int len = snprintf(buf, sizeof(buf),
                        "[launcher] game=%s mode=%s rom=%s code=%s target=%s rc=0x%08x\n",
@@ -465,7 +468,7 @@ static int run_lang_manager_ui(LangState* st)
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
 
-    int cursor = st->mode; /* 0..3 */
+    int cursor = st->mode; /* 0..4 */
     char toast[128] = "SELECT YOUR PREFERRED LANGUAGE AND PRESS START TO PLAY";
     uint32_t toast_col = 0xFFD0D8E0u;
 
@@ -491,10 +494,10 @@ static int run_lang_manager_ui(LangState* st)
         int ty = touch_down ? (td.report[0].y / 2) : -1;
         prev_touch = touch_down;
 
-        if (touch_tap && ty >= 112 && ty < 112 + 4 * 72)
+        if (touch_tap && ty >= 112 && ty < 112 + 5 * 60)
         {
-            int row = (ty - 112) / 72;
-            if (row >= 0 && row < 4)
+            int row = (ty - 112) / 60;
+            if (row >= 0 && row < 5)
             {
                 if (cursor == row) pressed |= SCE_CTRL_CROSS;
                 else cursor = row;
@@ -502,9 +505,9 @@ static int run_lang_manager_ui(LangState* st)
         }
 
         if (pressed & SCE_CTRL_UP)
-            cursor = (cursor + 3) % 4;
+            cursor = (cursor + 4) % 5;
         else if (pressed & SCE_CTRL_DOWN)
-            cursor = (cursor + 1) % 4;
+            cursor = (cursor + 1) % 5;
 
         if (pressed & SCE_CTRL_CROSS)
         {
@@ -574,13 +577,13 @@ static int run_lang_manager_ui(LangState* st)
         draw_text(fb, 52, 84, 2, 0xFFC0C8D0u, "SWITCH LANGUAGE");
 
         /* Language rows */
-        for (int r = 0; r < 4; r++)
+        for (int r = 0; r < 5; r++)
         {
-            int ry = 112 + r * 72;
+            int ry = 112 + r * 60;
             int sel = (cursor == r);
             int active = (st->mode == r);
-            fill_rect(fb, 48, ry, 864, 60, sel ? 0xFF342C22u : 0xFF221E1Au);
-            draw_frame(fb, 48, ry, 864, 60, sel ? 3 : 1, sel ? ACCENT_COLOR : 0xFF3E3A36u);
+            fill_rect(fb, 48, ry, 864, 52, sel ? 0xFF342C22u : 0xFF221E1Au);
+            draw_frame(fb, 48, ry, 864, 52, sel ? 3 : 1, sel ? ACCENT_COLOR : 0xFF3E3A36u);
 
             char left[96];
             char right[96];
@@ -607,8 +610,8 @@ static int run_lang_manager_ui(LangState* st)
             }
             uint32_t lcol = (r > 0 && !st->installed[r - 1]) ? 0xFF707478u : (sel ? 0xFFFFFFFFu : 0xFFD8DCE0u);
             uint32_t rcol = active ? 0xFF70E890u : (r > 0 && !st->installed[r - 1] ? 0xFF6070FFu : 0xFFB0B8C0u);
-            draw_text(fb, 66, ry + 22, 2, lcol, left);
-            draw_text(fb, 510, ry + 22, 2, rcol, right);
+            draw_text(fb, 66, ry + 18, 2, lcol, left);
+            draw_text(fb, 510, ry + 18, 2, rcol, right);
         }
 
         /* Status banner */
@@ -663,7 +666,7 @@ int main(void)
     snprintf(target_self, sizeof(target_self), "app0:%s_%s.self", GAME_PREFIX, kLangCodes[lang_idx]);
     if (!file_installed_self(target_self, NULL))
     {
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             char cand[128];
             snprintf(cand, sizeof(cand), "app0:%s_%s.self", GAME_PREFIX, kLangCodes[i]);

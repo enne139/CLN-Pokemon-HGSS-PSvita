@@ -214,11 +214,12 @@ inline Profile ProfileFor(const std::string& code, int revision)
 {
     Profile p;
     const std::string family=code.size()>=3?code.substr(0,3):code;
-    // Runtime regional BSS/main shifts for HeartGold/SoulSilver EU/ES/FR ROMs.
+    // Runtime regional BSS/main shifts for HeartGold/SoulSilver EU/ES/FR/IT ROMs.
     int32_t bssShift = 0, mainShift = 0;
     if (code == "IPKS") { bssShift = 32; mainShift = -8; }
     else if (code == "IPKF" || code == "IPGF") { bssShift = 32; mainShift = 0; }
     else if (code == "IPGS") { bssShift = 64; mainShift = 0; }
+    else if (code == "IPKI") { bssShift = -96; mainShift = 0; }
     const uint32_t hgssSavePtr = (uint32_t)((int32_t)0x021D2228 + bssShift);
     if((code=="IPKE" || code=="IPGE") && revision==0)
         p={true,false,hgssSavePtr,0x10,0x90,0x644,0x12B8,0x1234,0x64,0x6909,493,{165,50,101,12,40,64,24,30}};
