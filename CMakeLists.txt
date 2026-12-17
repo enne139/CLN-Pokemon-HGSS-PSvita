@@ -339,6 +339,14 @@ else()
   )
 endif()
 
+# Some VitaSDK installs ship a libcurl built against OpenSSL instead of mbedtls: link OpenSSL after it when this SDK's
+# libcurl needs it.
+file(STRINGS "${_vitasdk_dir}/arm-vita-eabi/lib/libcurl.a" _vita_curl_openssl LIMIT_COUNT 1 REGEX "Curl_ossl_")
+if(_vita_curl_openssl)
+  message(STATUS "libcurl is built against OpenSSL: linking ssl and crypto")
+  target_link_libraries(${PROJECT_NAME} PRIVATE ssl crypto z)
+endif()
+
 target_link_options(${PROJECT_NAME} PRIVATE "LINKER:--defsym=__sce_headroom=0x10000")
 
 vita_create_self(eboot.bin ${PROJECT_NAME} UNSAFE)
