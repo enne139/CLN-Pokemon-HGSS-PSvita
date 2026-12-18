@@ -38,6 +38,9 @@
 
 // 112 MB Newlib heap: reserves ~194 MB freeUser at boot so ensure_cache_allocated()
 // can lock a 64-96 MB OS user-memblock ROM cache BEFORE vitaGL claims the remaining pool.
+#ifndef VITA_ROM_CACHE_MAX_MB
+#define VITA_ROM_CACHE_MAX_MB 96
+#endif
 int _newlib_heap_size_user = 112 * 1024 * 1024;
 unsigned int sceLibcHeapSize = 112 * 1024 * 1024;
 // Override VitaSDK's tiny 32 KB default pthread stack size so std::thread workers
@@ -485,6 +488,9 @@ bool ensure_cache_allocated()
     for (size_t sets : trySets)
     {
         const size_t cacheMB = (sets * kWays * kPageSize) / (1024 * 1024);
+        // A build whose program leaves less memory free keeps a smaller cache (see CMakeLists.txt).
+        if (cacheMB > VITA_ROM_CACHE_MAX_MB && sets > 64)
+            continue;
         if (freeUserMB > 0 && cacheMB + 56 > freeUserMB && sets > 64)
             continue;
         const SceSize bytes = (SceSize)(sets * kWays * kPageSize);

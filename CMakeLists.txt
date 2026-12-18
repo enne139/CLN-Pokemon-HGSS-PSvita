@@ -20,6 +20,14 @@ string(TOLOWER "${VITA_LANG}" _vita_lang_lc)
 set(VITA_MAIN_SHIFT "0" CACHE STRING "ARM9 main SDK address delta vs EN")
 set(VITA_FIELD_SHIFT "0" CACHE STRING "ARM9 field overlay address delta vs EN")
 set(VITA_BSS_SHIFT "${VITA_FIELD_SHIFT}" CACHE STRING "ARM9 MainRAM BSS/global address delta vs EN")
+# The Italian program is about 1.2 MB larger than the others. With the 96 MB ROM cache, too little
+# memory was left for vitaGL and the widescreen battles stalled on a blue screen at about 3 FPS.
+if(VITA_LANG STREQUAL "IT")
+  set(_vita_rom_cache_mb_default "64")
+else()
+  set(_vita_rom_cache_mb_default "96")
+endif()
+set(VITA_ROM_CACHE_MAX_MB "${_vita_rom_cache_mb_default}" CACHE STRING "Largest ROM cache to lock (96, 64, 32 or 16 MB)")
 option(VITA_BUILD_SELF_ONLY "Build only the game .self (skip VPK packaging for multi-language bundling)" OFF)
 
 if(VITA_GAME STREQUAL "SS")
@@ -56,6 +64,7 @@ add_compile_definitions(
   VITA_MAIN_SHIFT=${VITA_MAIN_SHIFT}
   VITA_FIELD_SHIFT=${VITA_FIELD_SHIFT}
   VITA_BSS_SHIFT=${VITA_BSS_SHIFT}
+  VITA_ROM_CACHE_MAX_MB=${VITA_ROM_CACHE_MAX_MB}
   VITA_LANG_STR="${VITA_LANG}"
 )
 
