@@ -4100,11 +4100,24 @@ int main(int argc, char** argv)
                     put(sx, c.sy, sw, c.sh, x, dy, scl);
                     sc.items.back().drop = drop;
                 };
-                if (dw <= c.sw * scl + 0.5f)
+                const float fullW = c.sw * scl;
+                if (dw < (c.lx1 - c.lx0) * scl)
                 {
-                    piece(c.sx, c.sw, dx + (dw - c.sw * scl) / 2);
+                    // Not even the label fits: the whole button made smaller, centred in its place.
+                    const float s = dw / c.sw;
+                    put(c.sx, c.sy, c.sw, c.sh, dx, dy + (rowH - c.sh * s) / 2, s);
+                    sc.items.back().drop = drop;
                     return;
                 }
+                if (dw <= fullW + 0.5f && dw >= fullW - 2.0f)
+                {
+                    piece(c.sx, c.sw, dx + (dw - fullW) / 2);
+                    return;
+                }
+                // Wider than the cut, or narrower: beside a translated message the panel is
+                // narrower and FIGHT is about 86 wide against its 110, so drawn whole it spilled
+                // past its outline on both sides. The plain columns between the ends and the
+                // label give way instead (the label drawn over the ends where they meet).
                 // The plain columns are one colour. Widening those pixels themselves stretched any
                 // single pixel that was not (a shade at the edge of the column, one pixel of the
                 // picture beside it) into a line, and the bit of that line the label did not
