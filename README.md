@@ -19,7 +19,7 @@ Native-speed single-screen **16:9 widescreen (`960×544`)** PlayStation Vita por
 ## Features
 
 - Dedicated PS Vita LiveArea builds for **Pokémon HeartGold (`PKMNHG001`)** and **Pokémon SoulSilver (`PKMNSS001`)** with frameless LiveArea artwork and a bottom-left **LANGUAGES** shortcut.
-- **Dynamic Multi-Language Single-VPK (`EN` / `ES` / `FR`):** Switch between **Auto-Detect**, **English**, **Español**, and **Français** directly from LiveArea — only one language binary is loaded into RAM at a time.
+- **Dynamic Multi-Language Single-VPK (`EN` / `ES` / `FR` / `IT`):** Switch between **Auto-Detect**, **English**, **Español**, **Français**, and **Italiano** directly from LiveArea — only one language binary is loaded into RAM at a time.
 - **Fulldex Pause Menu (`Select + Start`):** Vita-optimized `3×2` glass tile UI with **Cheats**, **Companion**, **RetroAchievements**, and **Settings** (**FPS Counter**, **Scanlines**, **LCD Grid**, **Sharp / Smooth** scaling, **Playback**, and **Sound**).
 - **RetroAchievements Support:** Native PS Vita HTTPS (`libcurl` + `mbedTLS` with TLS verification), persistent login tokens, async ROM hashing, and off-core achievement evaluation so gameplay stays locked at 60 FPS.
 - **Action Replay Cheats Support:** Load per-game `.txt` cheat lists from `ux0:data/PKMNHG/cheats/<GAMECODE>.txt` or `ux0:data/PKMNSS/cheats/<GAMECODE>.txt` with live on/off toggling and clean code restoration.
@@ -40,6 +40,7 @@ Both **HeartGold** and **SoulSilver** single-VPK builds automatically detect you
 | **English (EN)** | `IPKE` | `IPGE` | Supported |
 | **Spanish (ES)** | `IPKS` | `IPGS` | Supported |
 | **French (FR)** | `IPKF` | `IPGF` | Supported |
+| **Italian (IT)** | `IPKI` | `IPGI` | Supported |
 
 ### Compatible ROM Hacks
 Because this port runs via static AOT recompilation of retail `IPKE`/`IPGE` (and `IPKS`/`IPGS`/`IPKF`/`IPGF`) code, **data-only ROM hacks** (new encounters, trainers, items, maps, sprites, scripts, and randomized ROMs) work out of the box when patched onto a supported base ROM:
@@ -67,7 +68,7 @@ Because this port runs via static AOT recompilation of retail `IPKE`/`IPGE` (and
 - Install `libshacccg.suprx`, if you don't have it already, by following [this guide](https://samilops2.gitbook.io/vita-troubleshooting-guide/shader-compiler/extract-libshacccg.suprx).
 - Install [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker) *(recommended to unlock Core 3 for parallel 2D/3D workers)*.
 - Download the latest `.vpk` (`Pokemon-HeartGold-*.vpk` and/or `Pokemon-SoulSilver-*.vpk`) from [GitHub Releases](https://github.com/Arfatnaik0/CLN-Pokemon-HGSS-PSvita/releases) — or build locally from source by following [DETAILS.md](DETAILS.md) — and install it via **VitaShell**.
-- Copy your legal EN, ES, or FR `.nds` ROM onto your PS Vita (no ROMs are included in the `.vpk` or repository):
+- Copy your legal EN, ES, FR, or IT `.nds` ROM onto your PS Vita (no ROMs are included in the `.vpk` or repository):
   - **HeartGold:** `ux0:data/PKMNHG/roms/` (or `ux0:data/PKMNHG/heartgold.nds`)
   - **SoulSilver:** `ux0:data/PKMNSS/roms/` (or `ux0:data/PKMNSS/soulsilver.nds`)
 
