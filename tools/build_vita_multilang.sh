@@ -353,6 +353,7 @@ SELF_TARGETS=(
   "SS|EN|ROM/Pokemon - SoulSilver Version (Europe).nds|layouts/soulsilver-us.json|0|0"
   "SS|ES|ROM/4833 - Pokemon - Edicion Plata SoulSilver (Spain).nds|layouts/soulsilver-es.json|0|64"
   "SS|FR|ROM/Pokemon - Version Argent SoulSilver (France).nds|layouts/soulsilver-fr.json|0|32"
+  "SS|IT|ROM/Pokemon - Versione Argento SoulSilver (Italy).nds|layouts/soulsilver-it.json|0|-96"
 )
 
 ACTIVE_SPECS=()

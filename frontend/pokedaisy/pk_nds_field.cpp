@@ -99,9 +99,9 @@ static const PkNdsFieldGame HEARTGOLD_FR = {
     0x08,
 };
 static const PkNdsFieldGame HEARTGOLD_IT = {
-    "HeartGold (Italy)",
+    "HeartGold / SoulSilver (Italy)",
     0x021D4158 - 96,
-    0x020FA3FC,   // gOverlayTemplate_Battle (its init / main / exit and overlay 12 found in the Italian ARM9)
+    0x020FA3FC,   // gOverlayTemplate_Battle (its init / main / exit and overlay 12 found in both Italian ARM9s)
     0x00, 0x10, 0x40, 0x6C,
     0x18,
     0x14, 0x920, 0x921,
@@ -173,7 +173,7 @@ const PkNdsFieldGame* pk_nds_field_game(const char code[4], int revision)
     if (memcmp(code, "IPKS", 4) == 0 && (revision == 0 || revision == 10)) return &HEARTGOLD_ES;
     if (memcmp(code, "IPGS", 4) == 0 && (revision == 0 || revision == 10)) return &SOULSILVER_ES;
     if ((memcmp(code, "IPKF", 4) == 0 || memcmp(code, "IPGF", 4) == 0) && (revision == 0 || revision == 10)) return &HEARTGOLD_FR;
-    if (memcmp(code, "IPKI", 4) == 0 && revision == 0) return &HEARTGOLD_IT;
+    if ((memcmp(code, "IPKI", 4) == 0 || memcmp(code, "IPGI", 4) == 0) && revision == 0) return &HEARTGOLD_IT;
     if (memcmp(code, "IRBO", 4) == 0 && revision == 0) return &BLACK_US;
     return 0;
 }
